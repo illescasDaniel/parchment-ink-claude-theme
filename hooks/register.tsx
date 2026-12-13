@@ -120,7 +120,9 @@ export const register: Register = on => {
     }
     const set = await $.theme.set(look('calm'))
 
-    if (!set.isDrawn) {
+    // At session start the desktop or phone may not have attached yet; the theme still stands (it has a requestId)
+    // and draws once one does, so only a theme that won't stand at all is worth a status line.
+    if (!set.isDrawn && set.requestId === undefined) {
       $.ui.status(set.reason)
     }
 
