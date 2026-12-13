@@ -11,7 +11,7 @@ A Flexoki-inspired theme mod for the Claude desktop app. By day it is warm beige
 - **Light mode:** a beige, slightly yellowed page with black text. Cards and panels are a little lighter than the page.
 - **Dark mode:** a near-black page with a faint warm tint, layered dark-gray panels and soft white text.
 - **Own touches:** a teal accent, and code, git and warning colors tuned separately for each mode so they stay readable.
-- It sets colors only. It adds no backdrop, sound or custom fonts.
+- **Living backdrop:** the chat sits on a parchment-colored page with a slow warm glow and a few drifting dust motes (a pure-vector SVG scene). It follows light and dark mode and adds no sound or custom fonts.
 
 ## Install
 
@@ -43,7 +43,7 @@ Or put the folder inside the dev-mods folder your session watches. The theme is 
 
 ## Customizing
 
-The whole palette is in [`hooks/register.ts`](hooks/register.ts) (`surface-0` is the page, `surface-1` cards, `surface-2` panels). Edit the hex values and reload. [`hooks/make-colors.js`](hooks/make-colors.js) is the skill's color helper, copied unchanged.
+The whole palette is in [`hooks/register.tsx`](hooks/register.tsx) (`surface-0` is the page, `surface-1` cards, `surface-2` panels). Edit the hex values and reload. [`hooks/make-colors.js`](hooks/make-colors.js) is the skill's color helper, copied unchanged.
 
 ## Limits
 
