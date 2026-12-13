@@ -11,7 +11,7 @@ A Flexoki-inspired theme mod for the Claude desktop app. By day it is warm beige
 - **Light mode:** a beige, slightly yellowed page with black text. Cards and panels are a little lighter than the page.
 - **Dark mode:** a near-black page with a faint warm tint, layered dark-gray panels and soft white text.
 - **Own touches:** a teal accent, and code, git and warning colors tuned separately for each mode so they stay readable.
-- **Living backdrop:** the chat sits on a parchment-colored page with a slow warm glow and a few drifting dust motes (a pure-vector SVG scene). It follows light and dark mode and adds no sound or custom fonts.
+- **Living backdrop:** the chat sits on a parchment-colored page in exactly the page color, with a few slowly drifting dust motes (a pure-vector SVG scene). It follows light and dark mode and adds no sound or custom fonts.
 
 ## Install
 

@@ -38,7 +38,7 @@ const { theme, problems } = makeColors({
   },
 })
 
-// Living parchment: the page color with a slow warm glow and a few drifting dust motes.
+// Living parchment: a flat page in exactly the surface-0 color (so the app's solid header matches it) with a few drifting dust motes.
 // Pure vector, so the engine accepts it; the base colors follow the app's mode.
 function makeScene(): string {
   let seed = 7
@@ -61,26 +61,14 @@ function makeScene(): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
 <style>
 .bg{fill:#f4ecd8}
-.g1{fill:#fbf3da;opacity:0.7;animation:breathe 26s ease-in-out infinite}
-.g2{fill:#e9dcb8;opacity:0.45;animation:breathe 34s ease-in-out infinite reverse}
 .m{fill:#b59a5c;opacity:0;animation:rise linear infinite}
-@keyframes breathe{0%,100%{transform:translate(0px,0px) scale(1)}50%{transform:translate(40px,-24px) scale(1.08)}}
 @keyframes rise{0%{opacity:0;transform:translate(0px,0px)}15%{opacity:0.35}85%{opacity:0.3}100%{opacity:0;transform:translate(var(--dx),-520px)}}
 @media (prefers-color-scheme: dark){
 .bg{fill:#0d0c0b}
-.g1{fill:#2a2316;opacity:0.55}
-.g2{fill:#1a1710;opacity:0.5}
 .m{fill:#d9bd7a}
 }
 </style>
-<defs>
-<radialGradient id="a"><stop offset="0" stop-color="#ffffff" stop-opacity="1"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
-<mask id="ma"><ellipse cx="420" cy="260" rx="620" ry="420" fill="url(#a)"/></mask>
-<mask id="mb"><ellipse cx="1200" cy="760" rx="680" ry="460" fill="url(#a)"/></mask>
-</defs>
 <rect class="bg" width="1600" height="1000"/>
-<g mask="url(#ma)"><rect class="g1" width="1600" height="1000"/></g>
-<g mask="url(#mb)"><rect class="g2" width="1600" height="1000"/></g>
 ${motes}
 </svg>`
 }
