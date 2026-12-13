@@ -1,4 +1,4 @@
-import type { Register, ThemeSetArgs } from 'claude-code'
+import type { EngineInterface, Register, ThemeSetArgs, Timer } from 'claude-code'
 
 import { makeColors } from './make-colors.js'
 
@@ -37,10 +37,17 @@ const { theme, problems } = makeColors({
     git: { added: '#abd152', removed: '#f78a84', modified: '#eebd48', merged: '#c4acf5', closed: '#f78a84', conflicting: '#f59b62', draft: '#a09a8c' },
   },
 })
+// Living parchment: a flat page in exactly the surface-1 color (the one the app paints the chat header with, so
+// there is no seam) with faint drifting dust motes. Pure vector, so the engine accepts it; colors follow the app's mode.
+// When a turn fails, the backdrop washes warm orange for three seconds, fading in and out, then settles back.
+type Moment = 'calm' | 'error'
 
-// Living parchment: a flat page in exactly the surface-1 color (the one the app paints the chat header with, so there is no seam) with a few drifting dust motes.
-// Pure vector, so the engine accepts it; the base colors follow the app's mode.
-function makeScene(): string {
+const SCENE_NAME: Record<Moment, string> = { calm: 'parchment', error: 'parchment-error' }
+// How long a moment lasts before the scene settles back to calm.
+const ERROR_MS = 3000
+
+// FOR PEOPLE SENSITIVE TO FLASHING LIGHT: the wash is one slow fade in and out, played once.
+function makeScene(moment: Moment): string {
   let seed = 7
   const rand = () => {
     seed = (seed * 16807) % 2147483647
@@ -57,25 +64,52 @@ function makeScene(): string {
 
     return `<circle class="m" cx="${x}" cy="${y}" r="${r}" style="--dx:${dx}px;animation-duration:${dur}s;animation-delay:${delay}s"/>`
   }).join('')
+  const wash = moment === 'error' ? '<rect class="wash" width="1600" height="1000"/>' : ''
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
 <style>
 .bg{fill:#f8f2e2}
 .m{fill:#b59a5c;opacity:0;animation:rise linear infinite}
-@keyframes rise{0%{opacity:0;transform:translate(0px,0px)}15%{opacity:0.35}85%{opacity:0.3}100%{opacity:0;transform:translate(var(--dx),-520px)}}
+.wash{fill:#e8923c;opacity:0;animation:wash 3s ease-in-out both}
+@keyframes rise{0%{opacity:0;transform:translate(0px,0px)}15%{opacity:0.2}85%{opacity:0.17}100%{opacity:0;transform:translate(var(--dx),-520px)}}
+@keyframes wash{0%{opacity:0}50%{opacity:0.3}100%{opacity:0}}
 @media (prefers-color-scheme: dark){
 .bg{fill:#161514}
 .m{fill:#d9bd7a}
+.wash{fill:#c8641e;opacity:0}
 }
+@media (prefers-reduced-motion: reduce){.wash{animation:none;opacity:0}}
 </style>
 <rect class="bg" width="1600" height="1000"/>
 ${motes}
+${wash}
 </svg>`
 }
 
-const SCENE = makeScene()
+const SCENES: Record<string, string> = Object.fromEntries(
+  (Object.keys(SCENE_NAME) as Moment[]).map(moment => [SCENE_NAME[moment], makeScene(moment)]),
+)
 
-const LOOK: ThemeSetArgs = { colors: theme, backdrop: { scene: 'parchment', glass: false } }
+const look = (moment: Moment): ThemeSetArgs => ({ colors: theme, backdrop: { scene: SCENE_NAME[moment], glass: false } })
+
+// The timer that settles the scene back to calm; a newer moment replaces it.
+let settle: Timer | undefined
+
+/** Shows a moment, and settles back to calm after it. */
+async function show($: EngineInterface, moment: Moment): Promise<void> {
+  settle?.cancel()
+  try {
+    await $.theme.set(look(moment))
+  } catch {
+    return
+  }
+
+  if (moment === 'error') {
+    settle = $.clock.after(ERROR_MS, () => {
+      void show($, 'calm')
+    })
+  }
+}
 
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
@@ -84,7 +118,7 @@ export const register: Register = on => {
     if (unpainted !== undefined) {
       $.ui.toast(unpainted)
     }
-    const set = await $.theme.set(LOOK)
+    const set = await $.theme.set(look('calm'))
 
     if (!set.isDrawn) {
       $.ui.status(set.reason)
@@ -93,12 +127,22 @@ export const register: Register = on => {
     return next(e)
   })
 
+  on('turn.complete', async ($, e, next) => {
+    if (e.reason === 'error' || e.reason === 'refusal') {
+      void show($, 'error')
+    }
+
+    return next(e)
+  })
+
   on('ui.render', { component: 'Backdrop' }, ($, e, next) => {
-    if (e.props.scene !== 'parchment' || (e.surface !== 'desktop' && e.surface !== 'mobile')) {
+    const source = SCENES[e.props.scene]
+
+    if (source === undefined || (e.surface !== 'desktop' && e.surface !== 'mobile')) {
       return next(e)
     }
     const { Svg } = $.ui.resolve(e)
 
-    return <Svg source={SCENE} alt="Slowly drifting parchment glow" />
+    return <Svg source={source} alt="Slowly drifting parchment" />
   })
 }
