@@ -38,7 +38,7 @@ const { theme, problems } = makeColors({
   },
 })
 
-// Living parchment: a flat page in exactly the surface-0 color (so the app's solid header matches it) with a few drifting dust motes.
+// Living parchment: a flat page in exactly the surface-1 color (the one the app paints the chat header with, so there is no seam) with a few drifting dust motes.
 // Pure vector, so the engine accepts it; the base colors follow the app's mode.
 function makeScene(): string {
   let seed = 7
@@ -60,11 +60,11 @@ function makeScene(): string {
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
 <style>
-.bg{fill:#f4ecd8}
+.bg{fill:#f8f2e2}
 .m{fill:#b59a5c;opacity:0;animation:rise linear infinite}
 @keyframes rise{0%{opacity:0;transform:translate(0px,0px)}15%{opacity:0.35}85%{opacity:0.3}100%{opacity:0;transform:translate(var(--dx),-520px)}}
 @media (prefers-color-scheme: dark){
-.bg{fill:#0d0c0b}
+.bg{fill:#161514}
 .m{fill:#d9bd7a}
 }
 </style>
