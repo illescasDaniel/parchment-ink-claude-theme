@@ -1,0 +1,3 @@
+# Local development only: never installed with the plugin (the marketplace installs this whole repo).
+/dev/
+/.claude/

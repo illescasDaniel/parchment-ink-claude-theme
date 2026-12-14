@@ -1,6 +1,7 @@
 import type { EngineInterface, Register, ThemeSetArgs, Timer } from 'claude-code'
 
 import { makeColors } from './make-colors.js'
+import { makeGlow } from './glow.js'
 
 // Parchment & Ink: Flexoki-inspired. Warm yellowed paper with near-black text by day;
 // true-ish black with a faint warm tint and soft white text by night.
@@ -37,9 +38,10 @@ const { theme, problems } = makeColors({
     git: { added: '#abd152', removed: '#f78a84', modified: '#eebd48', merged: '#c4acf5', closed: '#f78a84', conflicting: '#f59b62', draft: '#a09a8c' },
   },
 })
-// Living parchment: a flat page in exactly the surface-1 color (the one the app paints the chat header with, so
-// there is no seam) with faint drifting dust motes. Pure vector, so the engine accepts it; colors follow the app's mode.
-// When a turn fails, the backdrop washes warm orange for three seconds, fading in and out, then settles back.
+// Living parchment: soft, out-of-focus glows in the theme's colors that drift over a minute or two (see glow.js).
+// The top fades to exactly surface-1, the color the app paints the chat header with, so there is no seam. Pure vector,
+// so the engine accepts it; colors follow the app's mode. When a turn fails, the backdrop washes warm orange for three
+// seconds, fading in and out, then settles back.
 type Moment = 'calm' | 'error'
 
 const SCENE_NAME: Record<Moment, string> = { calm: 'parchment', error: 'parchment-error' }
@@ -47,47 +49,8 @@ const SCENE_NAME: Record<Moment, string> = { calm: 'parchment', error: 'parchmen
 const ERROR_MS = 3000
 
 // FOR PEOPLE SENSITIVE TO FLASHING LIGHT: the wash is one slow fade in and out, played once.
-function makeScene(moment: Moment): string {
-  let seed = 7
-  const rand = () => {
-    seed = (seed * 16807) % 2147483647
-
-    return seed / 2147483647
-  }
-  const motes = Array.from({ length: 26 }, () => {
-    const x = Math.round(rand() * 1600)
-    const y = Math.round(500 + rand() * 500)
-    const r = (1 + rand() * 2.2).toFixed(1)
-    const dur = Math.round(38 + rand() * 40)
-    const delay = -Math.round(rand() * dur)
-    const dx = Math.round(-40 + rand() * 80)
-
-    return `<circle class="m" cx="${x}" cy="${y}" r="${r}" style="--dx:${dx}px;animation-duration:${dur}s;animation-delay:${delay}s"/>`
-  }).join('')
-  const wash = moment === 'error' ? '<rect class="wash" width="1600" height="1000"/>' : ''
-
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
-<style>
-.bg{fill:#f8f2e2}
-.m{fill:#b59a5c;opacity:0;animation:rise linear infinite}
-.wash{fill:#e8923c;opacity:0;animation:wash 3s ease-in-out both}
-@keyframes rise{0%{opacity:0;transform:translate(0px,0px)}15%{opacity:0.2}85%{opacity:0.17}100%{opacity:0;transform:translate(var(--dx),-520px)}}
-@keyframes wash{0%{opacity:0}50%{opacity:0.3}100%{opacity:0}}
-@media (prefers-color-scheme: dark){
-.bg{fill:#161514}
-.m{fill:#d9bd7a}
-.wash{fill:#c8641e;opacity:0}
-}
-@media (prefers-reduced-motion: reduce){.wash{animation:none;opacity:0}}
-</style>
-<rect class="bg" width="1600" height="1000"/>
-${motes}
-${wash}
-</svg>`
-}
-
 const SCENES: Record<string, string> = Object.fromEntries(
-  (Object.keys(SCENE_NAME) as Moment[]).map(moment => [SCENE_NAME[moment], makeScene(moment)]),
+  (Object.keys(SCENE_NAME) as Moment[]).map(moment => [SCENE_NAME[moment], makeGlow(moment === 'error')]),
 )
 
 const look = (moment: Moment): ThemeSetArgs => ({ colors: theme, backdrop: { scene: SCENE_NAME[moment], glass: false } })
@@ -145,6 +108,6 @@ export const register: Register = on => {
     }
     const { Svg } = $.ui.resolve(e)
 
-    return <Svg source={source} alt="Slowly drifting parchment" />
+    return <Svg source={source} alt="Soft glows of color drifting slowly over parchment" />
   })
 }
