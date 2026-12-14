@@ -1,27 +1,32 @@
 // glow.js: builds the backdrop scene, soft out-of-focus glows of color drifting over the parchment, in the theme's
 // own colors (honey, tan, a little terracotta and a faint teal from the accent). Each glow is an ellipse filled with
 // a radial gradient that fades to nothing, so the edges melt without a blur filter and it stays cheap to animate.
-// The top of the page fades to exactly surface-1, the color the app paints the chat header with, so there is no seam.
+// The app paints its header and the strip under the message box in flat surface-1, so the scene is exactly that color
+// in a band at the top and the bottom, measured in screen pixels (not stretched with the picture), and the glows fade
+// in beyond them. Without those bands the glows stop at a hard edge where the app's flat strips begin.
 
 const W = 1600
 const H = 1000
+// Flat bands at the top and bottom (screen px), wider than the app's header and footer, and the fade beyond each.
+const FLAT = 130
+const FADE = 220
 
 // Colors per mode: [light, dark]. The base is surface-1.
 const COLORS = {
   base: ['#f8f2e2', '#161514'],
-  honey: ['#ecc777', '#5c3d17'],
-  tan: ['#d6b688', '#3a2b1b'],
-  clay: ['#e6a47a', '#4a2418'],
-  teal: ['#a9d0c6', '#0f3b39'],
+  honey: ['#f3dba5', '#4e3517'],
+  tan: ['#e4d1b0', '#33271b'],
+  clay: ['#f0c6a8', '#3f2218'],
+  teal: ['#cbe1d8', '#0f3433'],
   light: ['#fffbf2', '#2b2720'],
 }
 
 // Each glow: its color, center, radii, how strong, and its slow loop (seconds; a negative delay starts mid-loop).
 const GLOWS = [
-  { c: 'honey', x: 1180, y: 860, rx: 720, ry: 520, o: 0.85, path: 'a', dur: 83, delay: -20 },
-  { c: 'tan', x: 260, y: 780, rx: 640, ry: 480, o: 0.7, path: 'b', dur: 101, delay: -55 },
-  { c: 'teal', x: 300, y: 260, rx: 620, ry: 420, o: 0.55, path: 'c', dur: 117, delay: -8 },
-  { c: 'clay', x: 1420, y: 360, rx: 520, ry: 420, o: 0.45, path: 'b', dur: 93, delay: -71 },
+  { c: 'honey', x: 1180, y: 860, rx: 720, ry: 520, o: 0.7, path: 'a', dur: 83, delay: -20 },
+  { c: 'tan', x: 260, y: 780, rx: 640, ry: 480, o: 0.58, path: 'b', dur: 101, delay: -55 },
+  { c: 'teal', x: 300, y: 260, rx: 620, ry: 420, o: 0.44, path: 'c', dur: 117, delay: -8 },
+  { c: 'clay', x: 1420, y: 360, rx: 520, ry: 420, o: 0.36, path: 'b', dur: 93, delay: -71 },
   { c: 'light', x: 820, y: 480, rx: 620, ry: 440, o: 0.9, path: 'a', dur: 127, delay: -40 },
 ]
 
@@ -44,10 +49,11 @@ export function makeGlow(wash) {
       .map(([k, v]) => `.c-${k}{stop-color:${v[mode]}}`)
       .join('')
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
 <defs>
 ${grads}
-<linearGradient id="g-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="c-base" stop-opacity="1"/><stop offset="0.2" class="c-base" stop-opacity="0"/></linearGradient>
+<linearGradient id="g-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="c-base" stop-opacity="1"/><stop offset="0.25" class="c-base" stop-opacity="0.85"/><stop offset="0.5" class="c-base" stop-opacity="0.5"/><stop offset="0.75" class="c-base" stop-opacity="0.15"/><stop offset="1" class="c-base" stop-opacity="0"/></linearGradient>
+<linearGradient id="g-bot" x1="0" y1="1" x2="0" y2="0"><stop offset="0" class="c-base" stop-opacity="1"/><stop offset="0.25" class="c-base" stop-opacity="0.85"/><stop offset="0.5" class="c-base" stop-opacity="0.5"/><stop offset="0.75" class="c-base" stop-opacity="0.15"/><stop offset="1" class="c-base" stop-opacity="0"/></linearGradient>
 </defs>
 <style>
 .bg{fill:${COLORS.base[0]}}
@@ -70,9 +76,11 @@ ${css(1)}
 }
 @media (prefers-reduced-motion: reduce){.wash{animation:none;opacity:0}}
 </style>
-<rect class="bg" width="${W}" height="${H}"/>
-${glows}
-<rect width="${W}" height="${H}" fill="url(#g-top)"/>
-${wash ? `<rect class="wash" width="${W}" height="${H}"/>` : ''}
+<rect class="bg" width="100%" height="100%"/>
+<svg width="100%" height="100%" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">${glows}</svg>
+<rect class="bg" width="100%" height="${FLAT}"/>
+<rect y="${FLAT}" width="100%" height="${FADE}" fill="url(#g-top)"/>
+<svg y="100%" width="100%" height="1" overflow="visible"><rect class="bg" y="-${FLAT}" width="100%" height="${FLAT + 1}"/><rect y="-${FLAT + FADE}" width="100%" height="${FADE}" fill="url(#g-bot)"/></svg>
+${wash ? '<rect class="wash" width="100%" height="100%"/>' : ''}
 </svg>`
 }
