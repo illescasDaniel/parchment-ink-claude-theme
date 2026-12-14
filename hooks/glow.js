@@ -1,5 +1,5 @@
 // glow.js: builds the backdrop scene, soft out-of-focus glows of color drifting over the parchment, in the theme's
-// own colors (honey, tan, a little terracotta and a faint teal from the accent). Each glow is an ellipse filled with
+// own colors (white and a very light peach, high on the page and in the corners). Each glow is an ellipse filled with
 // a radial gradient that fades to nothing, so the edges melt without a blur filter and it stays cheap to animate.
 // The app paints its header and the strip under the message box in flat surface-1, so the scene is exactly that color
 // in a band at the top and the bottom, measured in screen pixels (not stretched with the picture), and the glows fade
@@ -14,20 +14,18 @@ const FADE = 220
 // Colors per mode: [light, dark]. The base is surface-1.
 const COLORS = {
   base: ['#f8f2e2', '#161514'],
-  honey: ['#f3dba5', '#4e3517'],
-  tan: ['#e4d1b0', '#33271b'],
-  clay: ['#f0c6a8', '#3f2218'],
-  teal: ['#cbe1d8', '#0f3433'],
-  light: ['#fffbf2', '#2b2720'],
+  white: ['#fffdf8', '#24221f'],
+  peach: ['#f9dfc6', '#33241a'],
 }
 
 // Each glow: its color, center, radii, how strong, and its slow loop (seconds; a negative delay starts mid-loop).
+// They sit high on the page and in the corners, leaving the middle, where the words are, calm.
 const GLOWS = [
-  { c: 'honey', x: 1180, y: 860, rx: 720, ry: 520, o: 0.7, path: 'a', dur: 83, delay: -20 },
-  { c: 'tan', x: 260, y: 780, rx: 640, ry: 480, o: 0.58, path: 'b', dur: 101, delay: -55 },
-  { c: 'teal', x: 300, y: 260, rx: 620, ry: 420, o: 0.44, path: 'c', dur: 117, delay: -8 },
-  { c: 'clay', x: 1420, y: 360, rx: 520, ry: 420, o: 0.36, path: 'b', dur: 93, delay: -71 },
-  { c: 'light', x: 820, y: 480, rx: 620, ry: 440, o: 0.9, path: 'a', dur: 127, delay: -40 },
+  { c: 'peach', x: 1430, y: 220, rx: 640, ry: 440, o: 0.75, path: 'a', dur: 89, delay: -20 },
+  { c: 'peach', x: 150, y: 250, rx: 560, ry: 420, o: 0.55, path: 'c', dur: 113, delay: -60 },
+  { c: 'white', x: 780, y: 290, rx: 720, ry: 400, o: 0.95, path: 'b', dur: 127, delay: -35 },
+  { c: 'white', x: 1500, y: 930, rx: 560, ry: 400, o: 0.85, path: 'b', dur: 101, delay: -8 },
+  { c: 'peach', x: 110, y: 950, rx: 520, ry: 380, o: 0.45, path: 'a', dur: 97, delay: -74 },
 ]
 
 /** The scene's SVG. `wash` adds the one slow warm fade shown when a turn fails. */
